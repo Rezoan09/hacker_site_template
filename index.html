@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>troubleshooter_x // AI systems exploit specialist</title>
+<title>troubleshooter_x // advanced ML/DL systems operator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0a0000;
     --bg-2:#120303;
     --bg-3:#1a0505;
-    --panel:#0d0202;
+    --panel:rgba(13,2,2,.85);
+    --panel-solid:#0d0202;
     --ink:#e8e8e8;
     --ink-2:#a0a0a0;
     --muted:#555;
@@ -31,7 +32,17 @@
     background:var(--bg);color:var(--ink);
     font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.6;
     -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;
+    position:relative;
   }
+
+  /* NEURAL NETWORK CANVAS — lives behind everything */
+  #nn-canvas{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    z-index:0;pointer-events:none;
+    opacity:.55;
+  }
+
+  /* scanline + vignette */
   body::before{
     content:"";position:fixed;inset:0;pointer-events:none;z-index:200;
     background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.12) 2px 3px);
@@ -39,10 +50,10 @@
   }
   body::after{
     content:"";position:fixed;inset:0;pointer-events:none;z-index:201;
-    background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.55) 100%);
+    background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.65) 100%);
   }
   @keyframes flicker{0%,100%{opacity:1}92%{opacity:.97}94%{opacity:1}96%{opacity:.94}98%{opacity:1}}
-  main{animation:flicker 8s infinite}
+  main{animation:flicker 8s infinite;position:relative;z-index:2}
 
   .container{max-width:1200px;margin:0 auto;padding:0 24px}
   @media(max-width:640px){.container{padding:0 16px}}
@@ -60,7 +71,7 @@
   }
   @keyframes blink{50%{opacity:0}}
 
-  .statusbar{position:sticky;top:0;z-index:50;background:#000;border-bottom:1px solid var(--line-2);font-size:11px;letter-spacing:.5px}
+  .statusbar{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line-2);font-size:11px;letter-spacing:.5px}
   .statusbar-inner{display:flex;justify-content:space-between;align-items:center;padding:8px 24px;color:var(--ink-2)}
   .statusbar .left,.statusbar .right{display:flex;gap:20px;align-items:center}
   @media(max-width:720px){
@@ -69,7 +80,7 @@
   }
   .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cherry);box-shadow:0 0 8px var(--cherry);animation:blink 1.4s steps(2) infinite;margin-right:6px}
 
-  nav{position:sticky;top:29px;z-index:49;background:rgba(10,0,0,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-2)}
+  nav{position:sticky;top:29px;z-index:49;background:rgba(10,0,0,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line-2)}
   .nav-inner{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;max-width:1200px;margin:0 auto}
   .brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500}
   .brand .prompt{color:var(--blood-lit);font-weight:700;text-shadow:0 0 8px rgba(139,0,0,.6)}
@@ -84,15 +95,8 @@
   .nav-cta:hover{background:var(--cherry);box-shadow:0 0 20px rgba(229,9,20,.5);color:#000 !important}
   @media(max-width:720px){.nav-right a:not(.nav-cta){display:none}}
 
-  .hero{padding:48px 0 80px;border-bottom:1px solid var(--line-2);position:relative}
-  .hero::before{
-    content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;
-    background-image:linear-gradient(rgba(139,0,0,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(139,0,0,.15) 1px,transparent 1px);
-    background-size:40px 40px;
-    mask-image:radial-gradient(ellipse at 30% 50%,#000 10%,transparent 70%);
-    -webkit-mask-image:radial-gradient(ellipse at 30% 50%,#000 10%,transparent 70%);
-  }
-  .hero-inner{position:relative;z-index:2}
+  .hero{padding:48px 0 80px;border-bottom:1px solid var(--line-2);position:relative;min-height:92vh;display:flex;align-items:center}
+  .hero-inner{position:relative;z-index:3;width:100%}
 
   .boot{font-size:12px;color:var(--ink-2);line-height:1.9;margin-bottom:40px;max-width:900px}
   .boot .line{opacity:0;animation:bootLine .3s forwards}
@@ -105,34 +109,49 @@
   .boot .line:nth-child(7){animation-delay:.90s}
   .boot .line:nth-child(8){animation-delay:1.05s}
   .boot .line:nth-child(9){animation-delay:1.20s}
+  .boot .line:nth-child(10){animation-delay:1.35s}
   @keyframes bootLine{to{opacity:1}}
   .boot .ok{color:var(--phos)}.boot .warn{color:var(--amber)}.boot .err{color:var(--cherry)}.boot .ts{color:var(--muted)}
 
   .ascii-logo{
     font-family:'JetBrains Mono',monospace;color:var(--blood-lit);font-weight:700;white-space:pre;
     font-size:clamp(6px,1.35vw,14px);line-height:1.1;letter-spacing:0;margin:32px 0 24px;
-    text-shadow:0 0 10px rgba(139,0,0,.6),0 0 20px rgba(139,0,0,.3);
-    animation:bootLine .5s 1.4s backwards;overflow-x:auto;
+    text-shadow:0 0 10px rgba(139,0,0,.8),0 0 20px rgba(139,0,0,.4),0 0 40px rgba(229,9,20,.2);
+    animation:bootLine .5s 1.5s backwards, logoGlow 3s ease-in-out infinite 2s;
+    overflow-x:auto;
+  }
+  @keyframes logoGlow{
+    0%,100%{text-shadow:0 0 10px rgba(139,0,0,.8),0 0 20px rgba(139,0,0,.4),0 0 40px rgba(229,9,20,.2)}
+    50%{text-shadow:0 0 14px rgba(163,0,0,.9),0 0 28px rgba(229,9,20,.5),0 0 60px rgba(229,9,20,.3)}
   }
 
-  .prompt-line{font-size:clamp(20px,4vw,40px);margin-bottom:32px;letter-spacing:-1px;font-weight:500;animation:bootLine .3s 1.8s backwards}
+  .prompt-line{font-size:clamp(20px,4vw,40px);margin-bottom:32px;letter-spacing:-1px;font-weight:500;animation:bootLine .3s 1.9s backwards}
   .prompt-line .prompt{color:var(--blood-lit);font-weight:700}
   .prompt-line .typed{color:var(--ink)}
 
-  .tagline{font-size:clamp(15px,1.5vw,18px);color:var(--ink-2);max-width:720px;line-height:1.8;margin-bottom:40px;animation:bootLine .3s 2.1s backwards}
+  .tagline{font-size:clamp(15px,1.5vw,18px);color:var(--ink-2);max-width:720px;line-height:1.8;margin-bottom:40px;animation:bootLine .3s 2.2s backwards}
   .tagline .hl{color:var(--blood-lit);font-weight:600}
   .tagline .cherry{color:var(--cherry);font-weight:600}
 
-  .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:64px;animation:bootLine .3s 2.4s backwards}
-  .btn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1.5px;padding:14px 20px;text-transform:uppercase;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--blood);transition:all .15s;background:#000;color:var(--blood-lit)}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:64px;animation:bootLine .3s 2.5s backwards}
+  .btn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1.5px;padding:14px 20px;text-transform:uppercase;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--blood);transition:all .15s;background:rgba(0,0,0,.7);color:var(--blood-lit);backdrop-filter:blur(4px)}
   .btn:hover{background:var(--blood);color:#000;box-shadow:0 0 0 1px var(--cherry),0 0 20px rgba(229,9,20,.4)}
   .btn-primary{background:var(--blood);color:#000}
   .btn-primary:hover{background:var(--cherry);color:#000;border-color:var(--cherry)}
   .btn .arrow{font-weight:400}
 
-  .sysinfo{border:1px solid var(--line-2);background:var(--panel);display:grid;grid-template-columns:repeat(4,1fr);animation:bootLine .3s 2.7s backwards}
+  .sysinfo{border:1px solid var(--line-2);background:var(--panel);backdrop-filter:blur(8px);display:grid;grid-template-columns:repeat(4,1fr);animation:bootLine .3s 2.8s backwards}
   @media(max-width:720px){.sysinfo{grid-template-columns:repeat(2,1fr)}}
-  .sysinfo .cell{padding:18px 20px;border-right:1px solid var(--line)}
+  .sysinfo .cell{padding:18px 20px;border-right:1px solid var(--line);position:relative;overflow:hidden}
+  .sysinfo .cell::before{
+    content:"";position:absolute;bottom:0;left:0;height:1px;width:100%;
+    background:linear-gradient(90deg,transparent,var(--blood-lit),transparent);
+    animation:metricSweep 4s linear infinite;
+  }
+  .sysinfo .cell:nth-child(2)::before{animation-delay:1s}
+  .sysinfo .cell:nth-child(3)::before{animation-delay:2s}
+  .sysinfo .cell:nth-child(4)::before{animation-delay:3s}
+  @keyframes metricSweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
   .sysinfo .cell:last-child{border-right:none}
   @media(max-width:720px){
     .sysinfo .cell:nth-child(2){border-right:none}
@@ -141,7 +160,9 @@
   .sysinfo .k{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
   .sysinfo .v{font-size:14px;color:var(--ink);font-weight:500}
 
-  section{padding:96px 0;border-bottom:1px solid var(--line-2);position:relative}
+  section{padding:96px 0;border-bottom:1px solid var(--line-2);position:relative;background:rgba(10,0,0,.7);backdrop-filter:blur(6px)}
+  #doctrine,#cases,#protocol,#contact{background:rgba(10,0,0,.82)}
+
   .section-head{margin-bottom:48px;max-width:900px}
   .sh-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
   .sh-row .num{color:var(--blood-lit);font-weight:700}
@@ -152,8 +173,25 @@
   .section-desc{font-size:14px;color:var(--ink-2);max-width:680px;line-height:1.8}
   .section-desc code{color:var(--blood-lit);background:var(--bg-3);padding:1px 6px;font-size:.9em}
 
-  .manpage{border:1px solid var(--line-2);background:var(--panel)}
-  .mp-head{display:flex;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line-2);font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;background:var(--bg-2)}
+  /* LIVE METRICS STRIP — ML training vibe */
+  .metrics-strip{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    border:1px solid var(--line-2);background:var(--panel);backdrop-filter:blur(8px);
+    margin-bottom:40px;
+  }
+  @media(max-width:760px){.metrics-strip{grid-template-columns:repeat(2,1fr)}}
+  .metric-cell{padding:14px 18px;border-right:1px solid var(--line);position:relative;overflow:hidden}
+  .metric-cell:last-child{border-right:none}
+  @media(max-width:760px){
+    .metric-cell:nth-child(2){border-right:none}
+    .metric-cell:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  }
+  .metric-cell .ml{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+  .metric-cell .mv{font-size:13px;color:var(--phos);font-family:'JetBrains Mono',monospace;font-weight:600;letter-spacing:.5px}
+  .metric-cell .mv.red{color:var(--blood-lit)}
+
+  .manpage{border:1px solid var(--line-2);background:var(--panel);backdrop-filter:blur(8px)}
+  .mp-head{display:flex;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line-2);font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;background:rgba(18,3,3,.9)}
   .mp-head .t{color:var(--blood-lit);font-weight:700}
   .mp-body{padding:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
   @media(max-width:900px){.mp-body{grid-template-columns:1fr;gap:24px}}
@@ -162,7 +200,7 @@
   .doctrine h3{font-size:17px;font-weight:600;margin-bottom:10px;color:var(--ink);letter-spacing:-.2px}
   .doctrine p{font-size:13px;color:var(--ink-2);line-height:1.75}
 
-  .stack-block{margin-top:56px;border:1px solid var(--line-2);background:var(--panel)}
+  .stack-block{margin-top:56px;border:1px solid var(--line-2);background:var(--panel);backdrop-filter:blur(8px)}
   .stack-body{padding:24px}
   .stack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px;font-size:13px}
   @media(max-width:760px){.stack-grid{grid-template-columns:1fr}}
@@ -172,9 +210,9 @@
   .stack-line .v{color:var(--ink-2);font-size:12px}
 
   .cases{display:flex;flex-direction:column;gap:16px}
-  .case{border:1px solid var(--line-2);background:var(--panel);transition:border-color .2s;cursor:pointer}
-  .case:hover{border-color:var(--blood-lit);box-shadow:0 0 0 1px var(--blood),0 0 30px rgba(139,0,0,.15)}
-  .case-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line-2);font-size:11px;letter-spacing:1.5px;color:var(--muted);background:var(--bg-2);text-transform:uppercase}
+  .case{border:1px solid var(--line-2);background:var(--panel);backdrop-filter:blur(8px);transition:border-color .2s;cursor:pointer}
+  .case:hover{border-color:var(--blood-lit);box-shadow:0 0 0 1px var(--blood),0 0 30px rgba(139,0,0,.25)}
+  .case-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line-2);font-size:11px;letter-spacing:1.5px;color:var(--muted);background:rgba(18,3,3,.9);text-transform:uppercase}
   .case-head .l{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
   .case-head .r{display:flex;gap:12px;align-items:center}
   .case-head .cid{color:var(--blood-lit);font-weight:700}
@@ -196,21 +234,21 @@
   @media(max-width:760px){.case-side{border-left:none;padding-left:0;border-top:1px dashed var(--line);padding-top:18px}}
   .metric .m-label{font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
   .metric .m-val{font-size:14px;color:var(--ink);font-weight:600}
-  .case-foot{padding:10px 20px;border-top:1px solid var(--line-2);display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;background:var(--bg-2)}
+  .case-foot{padding:10px 20px;border-top:1px solid var(--line-2);display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;background:rgba(18,3,3,.9)}
   .case-foot .read{color:var(--blood-lit)}
   .case:hover .case-foot .read{color:var(--cherry);text-shadow:0 0 6px rgba(229,9,20,.5)}
 
-  .flow{border:1px solid var(--line-2);background:var(--panel);padding:32px}
+  .flow{border:1px solid var(--line-2);background:var(--panel);backdrop-filter:blur(8px);padding:32px}
   .flow pre{font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.9;color:var(--ink-2);white-space:pre;overflow-x:auto}
   .flow pre .num{color:var(--blood-lit);font-weight:700}
   .flow pre .arrow{color:var(--cherry)}
   .flow pre .cmd{color:var(--ink)}
   .flow pre .c{color:var(--muted)}
 
-  .phases{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;border:1px solid var(--line-2)}
+  .phases{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;border:1px solid var(--line-2);background:var(--panel);backdrop-filter:blur(8px)}
   @media(max-width:900px){.phases{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:520px){.phases{grid-template-columns:1fr}}
-  .phase{padding:24px 20px;border-right:1px solid var(--line-2);background:var(--panel)}
+  .phase{padding:24px 20px;border-right:1px solid var(--line-2)}
   .phase:last-child{border-right:none}
   @media(max-width:900px){
     .phase:nth-child(2){border-right:none}
@@ -227,12 +265,12 @@
   .c-left > p{color:var(--ink-2);font-size:14px;margin-bottom:24px;line-height:1.8}
   .c-notes{border-left:2px solid var(--blood);padding-left:16px;margin-bottom:24px;font-size:12px;color:var(--ink-2);line-height:2}
   .c-notes .k{color:var(--blood-lit)}
-  .channels{border:1px solid var(--line-2);background:var(--panel);padding:18px 20px;font-size:12px;color:var(--ink-2);line-height:1.9}
+  .channels{border:1px solid var(--line-2);background:var(--panel);backdrop-filter:blur(8px);padding:18px 20px;font-size:12px;color:var(--ink-2);line-height:1.9}
   .channels .k{color:var(--blood-lit)}
   .channels code{color:var(--ink);background:var(--bg-3);padding:1px 6px}
 
-  .terminal{background:#000;border:1px solid var(--blood);box-shadow:0 0 0 1px var(--line-2),0 0 40px rgba(139,0,0,.15)}
-  .term-head{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line-2);font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(180deg,var(--bg-2) 0%,#000 100%)}
+  .terminal{background:rgba(0,0,0,.85);backdrop-filter:blur(10px);border:1px solid var(--blood);box-shadow:0 0 0 1px var(--line-2),0 0 40px rgba(139,0,0,.25)}
+  .term-head{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line-2);font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(180deg,rgba(18,3,3,.95) 0%,rgba(0,0,0,.95) 100%)}
   .term-dots{display:flex;gap:6px}
   .term-dots span{width:9px;height:9px;border-radius:50%}
   .term-dots span:nth-child(1){background:var(--blood)}
@@ -254,7 +292,7 @@
   .form-submit:hover{background:var(--cherry);box-shadow:0 0 20px rgba(229,9,20,.5)}
   .form-submit::before{content:"./"}
 
-  footer{padding:40px 0 48px;border-bottom:none;font-size:11.5px;color:var(--muted);letter-spacing:.5px}
+  footer{padding:40px 0 48px;border-bottom:none;font-size:11.5px;color:var(--muted);letter-spacing:.5px;background:rgba(10,0,0,.9);backdrop-filter:blur(6px);position:relative;z-index:2}
   .foot-ascii{color:var(--blood);white-space:pre;font-size:9px;line-height:1.1;margin-bottom:24px;opacity:.6;overflow-x:auto}
   .foot-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
   .foot-row a{color:var(--ink-2);margin-right:16px}
@@ -264,6 +302,9 @@
 </style>
 </head>
 <body>
+
+<canvas id="nn-canvas"></canvas>
+
 <main>
 
 <div class="statusbar">
@@ -271,8 +312,8 @@
     <div class="left">
       <span><span class="live-dot"></span>SESSION: <span class="red">ENCRYPTED</span></span>
       <span>TLS 1.3</span>
-      <span>TOR: <span class="phos">OK</span></span>
-      <span>UPTIME: 99.97%</span>
+      <span>INFERENCE: <span class="phos">LIVE</span></span>
+      <span id="epoch-mini">EPOCH: 0</span>
     </div>
     <div class="right">
       <span id="clock" class="red">--:--:-- UTC</span>
@@ -300,13 +341,14 @@
   <div class="container hero-inner">
     <pre class="boot"><span class="line"><span class="ts">[  0.000001]</span> tx-kernel 6.8.0 booting... <span class="ok">[OK]</span></span>
 <span class="line"><span class="ts">[  0.001482]</span> loading operative profile: tx-0x4A.sig <span class="ok">[VERIFIED]</span></span>
-<span class="line"><span class="ts">[  0.004930]</span> mounting /case_files (read-only, redacted) <span class="ok">[OK]</span></span>
-<span class="line"><span class="ts">[  0.012847]</span> bringing up interfaces: ml.0, dl.0, agents.0 <span class="ok">[OK]</span></span>
-<span class="line"><span class="ts">[  0.023101]</span> identity_leak_protection.service <span class="ok">[ACTIVE]</span></span>
-<span class="line"><span class="ts">[  0.034619]</span> bullshit.filter <span class="ok">[ENABLED]</span></span>
-<span class="line"><span class="ts">[  0.048203]</span> client.onboarding=nda_first; scope=fixed <span class="ok">[OK]</span></span>
-<span class="line"><span class="ts">[  0.061770]</span> <span class="warn">WARN:</span> no marketing fluff module loaded — continuing.</span>
-<span class="line"><span class="ts">[  0.078392]</span> <span class="red">ready.</span></span></pre>
+<span class="line"><span class="ts">[  0.004930]</span> initializing neural.substrate [12,64,64,32,8] <span class="ok">[OK]</span></span>
+<span class="line"><span class="ts">[  0.012847]</span> loading weights from ./checkpoints/latest.pt <span class="ok">[187MB]</span></span>
+<span class="line"><span class="ts">[  0.023101]</span> cuda.0 online · vram 23.4/24.0 GB <span class="ok">[OK]</span></span>
+<span class="line"><span class="ts">[  0.034619]</span> forward_pass.service <span class="ok">[STREAMING]</span></span>
+<span class="line"><span class="ts">[  0.048203]</span> identity_leak_protection.service <span class="ok">[ACTIVE]</span></span>
+<span class="line"><span class="ts">[  0.061770]</span> bullshit.filter <span class="ok">[ENABLED]</span></span>
+<span class="line"><span class="ts">[  0.078392]</span> <span class="warn">WARN:</span> marketing.fluff module not found — continuing.</span>
+<span class="line"><span class="ts">[  0.092001]</span> <span class="red">inference ready.</span></span></pre>
 
 <pre class="ascii-logo">
  ████████╗██████╗  ██████╗ ██╗   ██╗██████╗ ██╗     ███████╗███████╗██╗  ██╗ ██████╗  ██████╗ ████████╗███████╗██████╗     ██╗  ██╗
@@ -318,11 +360,11 @@
 </pre>
 
     <div class="prompt-line">
-      <span class="prompt">root@tx:~#</span> <span class="typed">./whoami</span><span class="cursor"></span>
+      <span class="prompt">root@tx:~#</span> <span class="typed">./predict --input your_broken_ai_system</span><span class="cursor"></span>
     </div>
 
     <p class="tagline">
-      <span class="hl">// pseudonymous AI systems specialist.</span> ships production ML/DL pipelines, multi-agent architectures, and custom inference stacks for operators who don't ask twice. <span class="cherry">no identity. no face. no team page.</span> the work is the signature.
+      <span class="hl">// advanced ML/DL systems operator.</span> pseudonymous builder of production neural pipelines, ensemble architectures, and multi-agent inference stacks. <span class="cherry">no name. no face. no team page.</span> backprop runs. models ship. weights transfer.
     </p>
 
     <div class="ctas">
@@ -332,9 +374,9 @@
 
     <div class="sysinfo">
       <div class="cell"><div class="k">// case_files</div><div class="v"><span class="red">05</span> ACTIVE</div></div>
-      <div class="cell"><div class="k">// domain</div><div class="v">ml · dl · agents</div></div>
-      <div class="cell"><div class="k">// stage</div><div class="v"><span class="phos">PROD</span></div></div>
-      <div class="cell"><div class="k">// response</div><div class="v">&lt; 24h</div></div>
+      <div class="cell"><div class="k">// architecture</div><div class="v">ml · dl · agents</div></div>
+      <div class="cell"><div class="k">// inference</div><div class="v"><span class="phos">STREAMING</span></div></div>
+      <div class="cell"><div class="k">// latency</div><div class="v">&lt; 24h</div></div>
     </div>
   </div>
 </section>
@@ -344,7 +386,15 @@
     <div class="section-head">
       <div class="sh-row"><span class="num">// 01</span><span class="bar"></span><span class="tag">man tx-doctrine</span></div>
       <h2 class="section-title"><span class="pre">$</span> cat /etc/doctrine.conf</h2>
-      <p class="section-desc">three flags. compiled into every engagement. non-negotiable.</p>
+      <p class="section-desc">three hyperparameters. frozen. non-trainable. compiled into every engagement.</p>
+    </div>
+
+    <!-- live ML training metrics strip -->
+    <div class="metrics-strip">
+      <div class="metric-cell"><div class="ml">// loss</div><div class="mv" id="m-loss">0.0127</div></div>
+      <div class="metric-cell"><div class="ml">// val_acc</div><div class="mv" id="m-acc">0.9871</div></div>
+      <div class="metric-cell"><div class="ml">// epoch</div><div class="mv red" id="m-epoch">342 / 500</div></div>
+      <div class="metric-cell"><div class="ml">// grad_norm</div><div class="mv" id="m-grad">0.0042</div></div>
     </div>
 
     <div class="manpage">
@@ -353,12 +403,12 @@
         <div class="doctrine">
           <div class="k">-- hard_first</div>
           <h3>the problems nobody wants.</h3>
-          <p>messy data. custom constraints. stalled builds. broken inference pipelines. vendor abandonware. if it were tractable, the brief wouldn't be here.</p>
+          <p>messy tensors. imbalanced classes. stalled training. exploding gradients. vendor abandonware. if gradient descent would solve it in a weekend, the brief wouldn't be here.</p>
         </div>
         <div class="doctrine">
           <div class="k">-- ship_over_pitch</div>
-          <h3>working systems only.</h3>
-          <p>every case file is deployed, documented, stress-tested. no slideware. no POC-that-never-ships. repos, schemas, runbooks — all transferable on day one.</p>
+          <h3>models in production.</h3>
+          <p>every case file is a trained, evaluated, deployed system. no notebooks-that-never-ship. no "it works on my kaggle." weights, schemas, runbooks — transferable day one.</p>
         </div>
         <div class="doctrine">
           <div class="k">-- anonymous_by_design</div>
@@ -373,17 +423,17 @@
       <div class="stack-body">
         <div class="stack-grid">
           <div class="stack-line"><span class="k">ensembles</span><span class="v">xgboost + lstm stacking</span></div>
-          <div class="stack-line"><span class="k">timeseries</span><span class="v">lstm · gru · transformer</span></div>
+          <div class="stack-line"><span class="k">sequences</span><span class="v">lstm · gru · transformer</span></div>
           <div class="stack-line"><span class="k">tabular</span><span class="v">xgboost · lightgbm · catboost</span></div>
-          <div class="stack-line"><span class="k">agents</span><span class="v">multi-agent orchestration</span></div>
+          <div class="stack-line"><span class="k">vision</span><span class="v">cnn · vit · segmentation</span></div>
+          <div class="stack-line"><span class="k">nlp</span><span class="v">transformers · embeddings · ner</span></div>
           <div class="stack-line"><span class="k">rag</span><span class="v">hybrid retrieval · rerankers</span></div>
+          <div class="stack-line"><span class="k">agents</span><span class="v">multi-agent orchestration</span></div>
           <div class="stack-line"><span class="k">llm</span><span class="v">claude · gpt · local inference</span></div>
-          <div class="stack-line"><span class="k">backend</span><span class="v">fastapi · node · supabase · pg</span></div>
-          <div class="stack-line"><span class="k">frontend</span><span class="v">react · vite · streamlit</span></div>
+          <div class="stack-line"><span class="k">frameworks</span><span class="v">pytorch · tensorflow · jax</span></div>
+          <div class="stack-line"><span class="k">serving</span><span class="v">fastapi · triton · onnx</span></div>
           <div class="stack-line"><span class="k">infra</span><span class="v">docker · railway · vercel</span></div>
-          <div class="stack-line"><span class="k">mlops</span><span class="v">gh actions · ci/cd · monitoring</span></div>
-          <div class="stack-line"><span class="k">data</span><span class="v">pg · rls · vector · realtime</span></div>
-          <div class="stack-line"><span class="k">protocol</span><span class="v">nda-first · fixed scope</span></div>
+          <div class="stack-line"><span class="k">mlops</span><span class="v">gh actions · wandb · mlflow</span></div>
         </div>
       </div>
     </div>
@@ -557,7 +607,7 @@
 <span class="num">[01]</span> brief.intake        <span class="arrow">─→</span>  <span class="cmd">POST /contact</span> <span class="c">// 24h response window</span>
 <span class="num">[02]</span> arch.proposal       <span class="arrow">─→</span>  <span class="cmd">approach + stack + milestones + fee</span>
 <span class="num">[03]</span> build.ship          <span class="arrow">─→</span>  <span class="cmd">git commits → your repo, weekly</span>
-<span class="num">[04]</span> sealed.handoff      <span class="arrow">─→</span>  <span class="cmd">schema.sql · configs · runbook.md</span>
+<span class="num">[04]</span> sealed.handoff      <span class="arrow">─→</span>  <span class="cmd">weights.pt · schema.sql · runbook.md</span>
 
 <span class="c"># exit code 0 — your team owns it. no retainer hooks.</span></pre></div>
 
@@ -565,7 +615,7 @@
       <div class="phase"><div class="n">PHASE 01</div><h4>brief intake</h4><p>encrypted form submission. i read it. reply in 24h with scope questions + go/no-go signal.</p></div>
       <div class="phase"><div class="n">PHASE 02</div><h4>architecture</h4><p>written proposal: approach, stack, milestones, timeline, fixed fee. sign or walk.</p></div>
       <div class="phase"><div class="n">PHASE 03</div><h4>build &amp; ship</h4><p>production build. weekly commits to your repo. code review on request. no surprises.</p></div>
-      <div class="phase"><div class="n">PHASE 04</div><h4>sealed handoff</h4><p>schema, configs, deploy guide, runbook. sealed zip. your team takes over clean.</p></div>
+      <div class="phase"><div class="n">PHASE 04</div><h4>sealed handoff</h4><p>weights, schema, configs, deploy guide, runbook. sealed zip. your team takes over clean.</p></div>
     </div>
   </div>
 </section>
@@ -581,7 +631,7 @@
     <div class="contact-grid">
       <div class="c-left">
         <h2>submit <span class="red">//</span> a brief</h2>
-        <p>no phone calls. no discovery meetings. no "let's hop on a quick zoom." transmit the problem in writing — constraints, stack, what broke, what's been tried.</p>
+        <p>no phone calls. no discovery meetings. no "let's hop on a quick zoom." transmit the problem in writing — tensors, constraints, what broke, what's been tried.</p>
         <div class="c-notes">
           <div><span class="k">›</span> response window: &lt; 24h</div>
           <div><span class="k">›</span> nda-first by default</div>
@@ -628,7 +678,7 @@
               </select>
             </div>
           </div>
-          <div class="form-line"><label>mission brief</label><textarea placeholder="describe the problem. stack, constraints, timeline, what's been tried, why it broke. be specific. vague briefs get vague replies." required></textarea></div>
+          <div class="form-line"><label>mission brief</label><textarea placeholder="describe the problem. architecture, constraints, dataset, what's been tried, why it broke. be specific. vague briefs get vague replies." required></textarea></div>
           <button class="form-submit" type="submit">transmit_brief</button>
         </form>
       </div>
@@ -658,6 +708,7 @@
 </main>
 
 <script>
+  // ============== live clock ==============
   function tick(){
     const d = new Date();
     const pad = n => String(n).padStart(2,'0');
@@ -665,6 +716,235 @@
       pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + ' UTC';
   }
   setInterval(tick, 1000); tick();
+
+  // ============== live ml training metrics ==============
+  let epoch = 342;
+  let loss = 0.0127;
+  let acc = 0.9871;
+  let grad = 0.0042;
+  function updateMetrics(){
+    // realistic-ish fluctuations
+    epoch += Math.random() > 0.6 ? 1 : 0;
+    if (epoch > 500) epoch = 342;
+    loss = Math.max(0.001, loss + (Math.random()-0.5)*0.0008);
+    acc = Math.min(0.9999, Math.max(0.95, acc + (Math.random()-0.5)*0.0015));
+    grad = Math.max(0.0001, grad + (Math.random()-0.5)*0.0004);
+
+    document.getElementById('m-loss').textContent = loss.toFixed(4);
+    document.getElementById('m-acc').textContent = acc.toFixed(4);
+    document.getElementById('m-epoch').textContent = epoch + ' / 500';
+    document.getElementById('m-grad').textContent = grad.toFixed(4);
+    const em = document.getElementById('epoch-mini');
+    if (em) em.textContent = 'EPOCH: ' + epoch;
+  }
+  setInterval(updateMetrics, 900);
+
+  // ============== NEURAL NETWORK BACKGROUND ==============
+  const canvas = document.getElementById('nn-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  function resize(){
+    W = canvas.width = window.innerWidth * devicePixelRatio;
+    H = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+  }
+  window.addEventListener('resize', ()=>{ buildNet(); });
+  resize();
+
+  // multi-layer architecture — visually dense
+  let layers = [];
+  let connections = [];
+  let signals = [];
+
+  function buildNet(){
+    resize();
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    // layer sizes — like [input, hidden1, hidden2, hidden3, output]
+    const sizes = w < 768 ? [5, 8, 8, 6, 4] : [7, 12, 14, 10, 6];
+    layers = [];
+    connections = [];
+    signals = [];
+
+    const marginX = w * 0.08;
+    const marginY = h * 0.12;
+    const usableW = w - marginX * 2;
+    const usableH = h - marginY * 2;
+
+    // create nodes
+    for (let l = 0; l < sizes.length; l++){
+      const x = marginX + (usableW * l) / (sizes.length - 1);
+      const layerNodes = [];
+      for (let n = 0; n < sizes[l]; n++){
+        const y = marginY + (usableH * (n + 0.5)) / sizes[l];
+        layerNodes.push({
+          x, y,
+          activation: Math.random() * 0.3,
+          targetAct: Math.random() * 0.3,
+          pulse: 0,
+          layer: l,
+        });
+      }
+      layers.push(layerNodes);
+    }
+
+    // fully connect (but only draw a subset of weights to avoid clutter)
+    for (let l = 0; l < layers.length - 1; l++){
+      for (let a of layers[l]){
+        for (let b of layers[l+1]){
+          // skip some edges randomly to reduce visual noise
+          if (Math.random() < 0.55){
+            connections.push({
+              from: a, to: b,
+              weight: (Math.random() - 0.5) * 1.5,  // negative or positive weight
+              active: 0,
+            });
+          }
+        }
+      }
+    }
+  }
+  buildNet();
+
+  // emit a forward-pass signal every so often
+  function emitSignal(direction = 'forward'){
+    // pick a random starting layer (biased toward input)
+    const startLayer = direction === 'forward'
+      ? 0
+      : layers.length - 1;
+    for (let node of layers[startLayer]){
+      if (Math.random() < 0.4){
+        node.pulse = 1.0;
+      }
+    }
+    // propagate through the layers as signals
+    const dir = direction === 'forward' ? 1 : -1;
+    let currentLayer = startLayer;
+    const propagate = () => {
+      const nextLayer = currentLayer + dir;
+      if (nextLayer < 0 || nextLayer >= layers.length) return;
+      // find connections between currentLayer and nextLayer
+      for (let c of connections){
+        const fromL = c.from.layer;
+        const toL = c.to.layer;
+        const matchFwd = (dir === 1 && fromL === currentLayer && toL === nextLayer);
+        const matchBwd = (dir === -1 && fromL === nextLayer && toL === currentLayer);
+        if ((matchFwd || matchBwd) && Math.random() < 0.55){
+          signals.push({
+            from: dir === 1 ? c.from : c.to,
+            to: dir === 1 ? c.to : c.from,
+            t: 0,
+            speed: 0.016 + Math.random() * 0.01,
+            strength: 0.5 + Math.random() * 0.5,
+            direction,
+          });
+          c.active = 1.0;
+        }
+      }
+      currentLayer = nextLayer;
+      if ((dir === 1 && currentLayer < layers.length - 1) ||
+          (dir === -1 && currentLayer > 0)){
+        setTimeout(propagate, 280);
+      }
+    };
+    propagate();
+  }
+
+  // occasional backprop sweep for that dl vibe
+  setInterval(() => emitSignal('forward'), 1400);
+  setInterval(() => { if (Math.random() < 0.6) emitSignal('backward'); }, 5200);
+
+  function render(){
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    // draw connections (dim, persistent)
+    for (let c of connections){
+      const alpha = 0.04 + c.active * 0.22;
+      // positive weights = blood red, negative = darker
+      const isPositive = c.weight >= 0;
+      ctx.strokeStyle = isPositive
+        ? `rgba(163, 0, 0, ${alpha})`
+        : `rgba(90, 0, 0, ${alpha * 0.7})`;
+      ctx.lineWidth = 0.4 + Math.abs(c.weight) * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(c.from.x, c.from.y);
+      ctx.lineTo(c.to.x, c.to.y);
+      ctx.stroke();
+      c.active *= 0.94; // decay
+    }
+
+    // update + draw signals
+    for (let i = signals.length - 1; i >= 0; i--){
+      const s = signals[i];
+      s.t += s.speed;
+      if (s.t >= 1){
+        // arrived — pulse the destination node
+        s.to.pulse = Math.min(1, s.to.pulse + s.strength * 0.8);
+        signals.splice(i, 1);
+        continue;
+      }
+      const x = s.from.x + (s.to.x - s.from.x) * s.t;
+      const y = s.from.y + (s.to.y - s.from.y) * s.t;
+      // backprop signals in cherry red, forward in blood red
+      const color = s.direction === 'backward' ? '229, 9, 20' : '200, 40, 40';
+      const r = 1.6 + s.strength * 1.4;
+      // glow
+      const grd = ctx.createRadialGradient(x, y, 0, x, y, r * 6);
+      grd.addColorStop(0, `rgba(${color}, ${0.8 * s.strength})`);
+      grd.addColorStop(1, `rgba(${color}, 0)`);
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 6, 0, Math.PI * 2);
+      ctx.fill();
+      // core
+      ctx.fillStyle = `rgba(${color}, ${0.95 * s.strength})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // draw nodes
+    for (let layer of layers){
+      for (let n of layer){
+        n.pulse *= 0.93; // decay
+        const intensity = 0.15 + n.pulse * 0.85;
+        const radius = 2.2 + n.pulse * 3.5;
+
+        // glow ring when pulsing
+        if (n.pulse > 0.05){
+          const glowGrad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, radius * 4);
+          glowGrad.addColorStop(0, `rgba(229, 9, 20, ${0.5 * n.pulse})`);
+          glowGrad.addColorStop(1, 'rgba(229, 9, 20, 0)');
+          ctx.fillStyle = glowGrad;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, radius * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // core node
+        ctx.fillStyle = n.pulse > 0.3
+          ? `rgba(229, 9, 20, ${intensity})`
+          : `rgba(139, 0, 0, ${intensity})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // subtle outline
+        ctx.strokeStyle = `rgba(232, 232, 232, ${0.08 + n.pulse * 0.3})`;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+    }
+
+    requestAnimationFrame(render);
+  }
+  render();
 </script>
 </body>
 </html>
