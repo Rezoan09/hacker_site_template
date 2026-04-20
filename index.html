@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>troubleshooter_x // AI systems exploit specialist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0000;
+    --bg-2:#120303;
+    --bg-3:#1a0505;
+    --panel:#0d0202;
+    --ink:#e8e8e8;
+    --ink-2:#a0a0a0;
+    --muted:#555;
+    --dim:#3a2020;
+    --line:#2a0a0a;
+    --line-2:#3d0a0a;
+    --blood:#8B0000;
+    --blood-lit:#A30000;
+    --cherry:#E50914;
+    --phos:#00ff41;
+    --amber:#ffb700;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:200;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.12) 2px 3px);
+    mix-blend-mode:multiply;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:201;
+    background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.55) 100%);
+  }
+  @keyframes flicker{0%,100%{opacity:1}92%{opacity:.97}94%{opacity:1}96%{opacity:.94}98%{opacity:1}}
+  main{animation:flicker 8s infinite}
+
+  .container{max-width:1200px;margin:0 auto;padding:0 24px}
+  @media(max-width:640px){.container{padding:0 16px}}
+
+  a{color:var(--blood-lit);text-decoration:none;transition:color .15s}
+  a:hover{color:var(--cherry);text-shadow:0 0 8px rgba(229,9,20,.6)}
+
+  .red{color:var(--blood-lit)}.cherry{color:var(--cherry)}.phos{color:var(--phos)}
+  .amber{color:var(--amber)}.muted{color:var(--muted)}.dim{color:var(--dim)}
+
+  .cursor{
+    display:inline-block;width:.6em;height:1em;background:var(--cherry);
+    margin-left:2px;vertical-align:-2px;animation:blink 1s steps(2) infinite;
+    box-shadow:0 0 12px var(--cherry);
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  .statusbar{position:sticky;top:0;z-index:50;background:#000;border-bottom:1px solid var(--line-2);font-size:11px;letter-spacing:.5px}
+  .statusbar-inner{display:flex;justify-content:space-between;align-items:center;padding:8px 24px;color:var(--ink-2)}
+  .statusbar .left,.statusbar .right{display:flex;gap:20px;align-items:center}
+  @media(max-width:720px){
+    .statusbar .left span:nth-child(n+3){display:none}
+    .statusbar .right span:nth-child(n+2){display:none}
+  }
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cherry);box-shadow:0 0 8px var(--cherry);animation:blink 1.4s steps(2) infinite;margin-right:6px}
+
+  nav{position:sticky;top:29px;z-index:49;background:rgba(10,0,0,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-2)}
+  .nav-inner{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;max-width:1200px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500}
+  .brand .prompt{color:var(--blood-lit);font-weight:700;text-shadow:0 0 8px rgba(139,0,0,.6)}
+  .brand .name{color:var(--ink)}
+  .brand .cur{display:inline-block;width:8px;height:14px;background:var(--cherry);animation:blink 1s steps(2) infinite;margin-left:3px}
+  .nav-right{display:flex;gap:24px;align-items:center;font-size:12px}
+  .nav-right a{color:var(--ink-2);letter-spacing:.5px}
+  .nav-right a::before{content:"./";color:var(--muted);margin-right:1px}
+  .nav-right a:hover{color:var(--blood-lit)}
+  .nav-cta{background:var(--blood);color:#000 !important;padding:7px 14px;font-weight:700;letter-spacing:1px;font-size:11px;text-transform:uppercase;border:1px solid var(--blood-lit);transition:all .15s}
+  .nav-cta::before{content:"" !important}
+  .nav-cta:hover{background:var(--cherry);box-shadow:0 0 20px rgba(229,9,20,.5);color:#000 !important}
+  @media(max-width:720px){.nav-right a:not(.nav-cta){display:none}}
+
+  .hero{padding:48px 0 80px;border-bottom:1px solid var(--line-2);position:relative}
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;
+    background-image:linear-gradient(rgba(139,0,0,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(139,0,0,.15) 1px,transparent 1px);
+    background-size:40px 40px;
+    mask-image:radial-gradient(ellipse at 30% 50%,#000 10%,transparent 70%);
+    -webkit-mask-image:radial-gradient(ellipse at 30% 50%,#000 10%,transparent 70%);
+  }
+  .hero-inner{position:relative;z-index:2}
+
+  .boot{font-size:12px;color:var(--ink-2);line-height:1.9;margin-bottom:40px;max-width:900px}
+  .boot .line{opacity:0;animation:bootLine .3s forwards}
+  .boot .line:nth-child(1){animation-delay:.0s}
+  .boot .line:nth-child(2){animation-delay:.15s}
+  .boot .line:nth-child(3){animation-delay:.30s}
+  .boot .line:nth-child(4){animation-delay:.45s}
+  .boot .line:nth-child(5){animation-delay:.60s}
+  .boot .line:nth-child(6){animation-delay:.75s}
+  .boot .line:nth-child(7){animation-delay:.90s}
+  .boot .line:nth-child(8){animation-delay:1.05s}
+  .boot .line:nth-child(9){animation-delay:1.20s}
+  @keyframes bootLine{to{opacity:1}}
+  .boot .ok{color:var(--phos)}.boot .warn{color:var(--amber)}.boot .err{color:var(--cherry)}.boot .ts{color:var(--muted)}
+
+  .ascii-logo{
+    font-family:'JetBrains Mono',monospace;color:var(--blood-lit);font-weight:700;white-space:pre;
+    font-size:clamp(6px,1.35vw,14px);line-height:1.1;letter-spacing:0;margin:32px 0 24px;
+    text-shadow:0 0 10px rgba(139,0,0,.6),0 0 20px rgba(139,0,0,.3);
+    animation:bootLine .5s 1.4s backwards;overflow-x:auto;
+  }
+
+  .prompt-line{font-size:clamp(20px,4vw,40px);margin-bottom:32px;letter-spacing:-1px;font-weight:500;animation:bootLine .3s 1.8s backwards}
+  .prompt-line .prompt{color:var(--blood-lit);font-weight:700}
+  .prompt-line .typed{color:var(--ink)}
+
+  .tagline{font-size:clamp(15px,1.5vw,18px);color:var(--ink-2);max-width:720px;line-height:1.8;margin-bottom:40px;animation:bootLine .3s 2.1s backwards}
+  .tagline .hl{color:var(--blood-lit);font-weight:600}
+  .tagline .cherry{color:var(--cherry);font-weight:600}
+
+  .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:64px;animation:bootLine .3s 2.4s backwards}
+  .btn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1.5px;padding:14px 20px;text-transform:uppercase;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--blood);transition:all .15s;background:#000;color:var(--blood-lit)}
+  .btn:hover{background:var(--blood);color:#000;box-shadow:0 0 0 1px var(--cherry),0 0 20px rgba(229,9,20,.4)}
+  .btn-primary{background:var(--blood);color:#000}
+  .btn-primary:hover{background:var(--cherry);color:#000;border-color:var(--cherry)}
+  .btn .arrow{font-weight:400}
+
+  .sysinfo{border:1px solid var(--line-2);background:var(--panel);display:grid;grid-template-columns:repeat(4,1fr);animation:bootLine .3s 2.7s backwards}
+  @media(max-width:720px){.sysinfo{grid-template-columns:repeat(2,1fr)}}
+  .sysinfo .cell{padding:18px 20px;border-right:1px solid var(--line)}
+  .sysinfo .cell:last-child{border-right:none}
+  @media(max-width:720px){
+    .sysinfo .cell:nth-child(2){border-right:none}
+    .sysinfo .cell:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  }
+  .sysinfo .k{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+  .sysinfo .v{font-size:14px;color:var(--ink);font-weight:500}
+
+  section{padding:96px 0;border-bottom:1px solid var(--line-2);position:relative}
+  .section-head{margin-bottom:48px;max-width:900px}
+  .sh-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+  .sh-row .num{color:var(--blood-lit);font-weight:700}
+  .sh-row .bar{flex:1;height:1px;background:var(--line-2);max-width:120px}
+  .sh-row .tag{color:var(--ink-2)}
+  .section-title{font-size:clamp(22px,3vw,34px);font-weight:500;letter-spacing:-.5px;margin-bottom:12px;color:var(--ink);line-height:1.2}
+  .section-title .pre{color:var(--blood-lit)}
+  .section-desc{font-size:14px;color:var(--ink-2);max-width:680px;line-height:1.8}
+  .section-desc code{color:var(--blood-lit);background:var(--bg-3);padding:1px 6px;font-size:.9em}
+
+  .manpage{border:1px solid var(--line-2);background:var(--panel)}
+  .mp-head{display:flex;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line-2);font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;background:var(--bg-2)}
+  .mp-head .t{color:var(--blood-lit);font-weight:700}
+  .mp-body{padding:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  @media(max-width:900px){.mp-body{grid-template-columns:1fr;gap:24px}}
+  .doctrine{border-left:2px solid var(--blood);padding-left:20px}
+  .doctrine .k{font-size:11px;letter-spacing:2px;color:var(--blood-lit);text-transform:uppercase;margin-bottom:10px;font-weight:700}
+  .doctrine h3{font-size:17px;font-weight:600;margin-bottom:10px;color:var(--ink);letter-spacing:-.2px}
+  .doctrine p{font-size:13px;color:var(--ink-2);line-height:1.75}
+
+  .stack-block{margin-top:56px;border:1px solid var(--line-2);background:var(--panel)}
+  .stack-body{padding:24px}
+  .stack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px;font-size:13px}
+  @media(max-width:760px){.stack-grid{grid-template-columns:1fr}}
+  .stack-line{padding:8px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px;align-items:baseline}
+  .stack-line:last-child{border-bottom:none}
+  .stack-line .k{color:var(--blood-lit);font-size:12px}
+  .stack-line .v{color:var(--ink-2);font-size:12px}
+
+  .cases{display:flex;flex-direction:column;gap:16px}
+  .case{border:1px solid var(--line-2);background:var(--panel);transition:border-color .2s;cursor:pointer}
+  .case:hover{border-color:var(--blood-lit);box-shadow:0 0 0 1px var(--blood),0 0 30px rgba(139,0,0,.15)}
+  .case-head{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line-2);font-size:11px;letter-spacing:1.5px;color:var(--muted);background:var(--bg-2);text-transform:uppercase}
+  .case-head .l{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .case-head .r{display:flex;gap:12px;align-items:center}
+  .case-head .cid{color:var(--blood-lit);font-weight:700}
+  .status-ok{color:var(--phos);display:inline-flex;align-items:center;gap:6px}
+  .status-ok::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--phos);box-shadow:0 0 8px var(--phos)}
+  .case-body{padding:28px 24px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:start}
+  @media(max-width:760px){.case-body{grid-template-columns:1fr;gap:20px}}
+  .case-cmd{font-size:13px;color:var(--ink-2);margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+  .case-cmd .p{color:var(--blood-lit);font-weight:700}
+  .case-cmd .f{color:var(--cherry)}
+  .case-title{font-size:19px;font-weight:600;color:var(--ink);margin-bottom:14px;letter-spacing:-.2px;line-height:1.3}
+  .case-abs{font-size:13px;color:var(--ink-2);line-height:1.75;margin-bottom:18px;max-width:720px}
+  .case-meta{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:11.5px;margin-bottom:18px}
+  .case-meta .mk{color:var(--blood-lit);letter-spacing:1px;text-transform:uppercase;font-size:10.5px;padding-top:1px}
+  .case-meta .mv{color:var(--ink-2);word-break:break-word}
+  .case-stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{font-size:10.5px;letter-spacing:.5px;padding:3px 8px;background:var(--bg-3);color:var(--ink-2);border:1px solid var(--line)}
+  .case-side{border-left:1px solid var(--line);padding-left:24px;display:flex;flex-direction:column;gap:14px;min-width:180px}
+  @media(max-width:760px){.case-side{border-left:none;padding-left:0;border-top:1px dashed var(--line);padding-top:18px}}
+  .metric .m-label{font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+  .metric .m-val{font-size:14px;color:var(--ink);font-weight:600}
+  .case-foot{padding:10px 20px;border-top:1px solid var(--line-2);display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;background:var(--bg-2)}
+  .case-foot .read{color:var(--blood-lit)}
+  .case:hover .case-foot .read{color:var(--cherry);text-shadow:0 0 6px rgba(229,9,20,.5)}
+
+  .flow{border:1px solid var(--line-2);background:var(--panel);padding:32px}
+  .flow pre{font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.9;color:var(--ink-2);white-space:pre;overflow-x:auto}
+  .flow pre .num{color:var(--blood-lit);font-weight:700}
+  .flow pre .arrow{color:var(--cherry)}
+  .flow pre .cmd{color:var(--ink)}
+  .flow pre .c{color:var(--muted)}
+
+  .phases{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;border:1px solid var(--line-2)}
+  @media(max-width:900px){.phases{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.phases{grid-template-columns:1fr}}
+  .phase{padding:24px 20px;border-right:1px solid var(--line-2);background:var(--panel)}
+  .phase:last-child{border-right:none}
+  @media(max-width:900px){
+    .phase:nth-child(2){border-right:none}
+    .phase:nth-child(-n+2){border-bottom:1px solid var(--line-2)}
+  }
+  .phase .n{font-size:11px;color:var(--blood-lit);letter-spacing:2px;margin-bottom:10px;font-weight:700}
+  .phase h4{font-size:15px;font-weight:600;margin-bottom:8px;color:var(--ink)}
+  .phase p{font-size:12px;color:var(--ink-2);line-height:1.7}
+
+  .contact-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:48px}
+  @media(max-width:900px){.contact-grid{grid-template-columns:1fr;gap:36px}}
+  .c-left h2{font-size:clamp(24px,3vw,32px);font-weight:500;margin-bottom:14px;letter-spacing:-.5px;color:var(--ink)}
+  .c-left h2 .red{color:var(--blood-lit)}
+  .c-left > p{color:var(--ink-2);font-size:14px;margin-bottom:24px;line-height:1.8}
+  .c-notes{border-left:2px solid var(--blood);padding-left:16px;margin-bottom:24px;font-size:12px;color:var(--ink-2);line-height:2}
+  .c-notes .k{color:var(--blood-lit)}
+  .channels{border:1px solid var(--line-2);background:var(--panel);padding:18px 20px;font-size:12px;color:var(--ink-2);line-height:1.9}
+  .channels .k{color:var(--blood-lit)}
+  .channels code{color:var(--ink);background:var(--bg-3);padding:1px 6px}
+
+  .terminal{background:#000;border:1px solid var(--blood);box-shadow:0 0 0 1px var(--line-2),0 0 40px rgba(139,0,0,.15)}
+  .term-head{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line-2);font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(180deg,var(--bg-2) 0%,#000 100%)}
+  .term-dots{display:flex;gap:6px}
+  .term-dots span{width:9px;height:9px;border-radius:50%}
+  .term-dots span:nth-child(1){background:var(--blood)}
+  .term-dots span:nth-child(2){background:var(--dim)}
+  .term-dots span:nth-child(3){background:var(--dim)}
+  .term-head .host{color:var(--blood-lit)}
+  .term-body{padding:24px}
+
+  .form-line{margin-bottom:18px}
+  .form-line label{display:block;font-size:11px;color:var(--blood-lit);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;font-weight:600}
+  .form-line label::before{content:"$ "}
+  .form-line input,.form-line textarea,.form-line select{width:100%;background:#000;border:1px solid var(--line-2);color:var(--ink);padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:13px;transition:all .15s}
+  .form-line input:focus,.form-line textarea:focus,.form-line select:focus{outline:none;border-color:var(--blood-lit);box-shadow:0 0 0 1px var(--blood),0 0 14px rgba(139,0,0,.3)}
+  .form-line textarea{resize:vertical;min-height:110px;line-height:1.7}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.form-row{grid-template-columns:1fr}}
+
+  .form-submit{width:100%;margin-top:8px;background:var(--blood);color:#000;border:1px solid var(--cherry);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;padding:14px;font-weight:700;text-transform:uppercase;cursor:pointer;transition:all .15s}
+  .form-submit:hover{background:var(--cherry);box-shadow:0 0 20px rgba(229,9,20,.5)}
+  .form-submit::before{content:"./"}
+
+  footer{padding:40px 0 48px;border-bottom:none;font-size:11.5px;color:var(--muted);letter-spacing:.5px}
+  .foot-ascii{color:var(--blood);white-space:pre;font-size:9px;line-height:1.1;margin-bottom:24px;opacity:.6;overflow-x:auto}
+  .foot-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+  .foot-row a{color:var(--ink-2);margin-right:16px}
+  .foot-row a:hover{color:var(--blood-lit)}
+
+  ::selection{background:var(--blood);color:#000}
+</style>
+</head>
+<body>
+<main>
+
+<div class="statusbar">
+  <div class="statusbar-inner">
+    <div class="left">
+      <span><span class="live-dot"></span>SESSION: <span class="red">ENCRYPTED</span></span>
+      <span>TLS 1.3</span>
+      <span>TOR: <span class="phos">OK</span></span>
+      <span>UPTIME: 99.97%</span>
+    </div>
+    <div class="right">
+      <span id="clock" class="red">--:--:-- UTC</span>
+      <span>NODE: tx-0x4A</span>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="brand">
+      <span class="prompt">root@tx:~#</span><span class="name">troubleshooter_x</span><span class="cur"></span>
+    </a>
+    <div class="nav-right">
+      <a href="#doctrine">doctrine</a>
+      <a href="#cases">cases</a>
+      <a href="#protocol">protocol</a>
+      <a href="#contact">contact</a>
+      <a href="#contact" class="nav-cta">exec ./brief</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <pre class="boot"><span class="line"><span class="ts">[  0.000001]</span> tx-kernel 6.8.0 booting... <span class="ok">[OK]</span></span>
+<span class="line"><span class="ts">[  0.001482]</span> loading operative profile: tx-0x4A.sig <span class="ok">[VERIFIED]</span></span>
+<span class="line"><span class="ts">[  0.004930]</span> mounting /case_files (read-only, redacted) <span class="ok">[OK]</span></span>
+<span class="line"><span class="ts">[  0.012847]</span> bringing up interfaces: ml.0, dl.0, agents.0 <span class="ok">[OK]</span></span>
+<span class="line"><span class="ts">[  0.023101]</span> identity_leak_protection.service <span class="ok">[ACTIVE]</span></span>
+<span class="line"><span class="ts">[  0.034619]</span> bullshit.filter <span class="ok">[ENABLED]</span></span>
+<span class="line"><span class="ts">[  0.048203]</span> client.onboarding=nda_first; scope=fixed <span class="ok">[OK]</span></span>
+<span class="line"><span class="ts">[  0.061770]</span> <span class="warn">WARN:</span> no marketing fluff module loaded — continuing.</span>
+<span class="line"><span class="ts">[  0.078392]</span> <span class="red">ready.</span></span></pre>
+
+<pre class="ascii-logo">
+ ████████╗██████╗  ██████╗ ██╗   ██╗██████╗ ██╗     ███████╗███████╗██╗  ██╗ ██████╗  ██████╗ ████████╗███████╗██████╗     ██╗  ██╗
+ ╚══██╔══╝██╔══██╗██╔═══██╗██║   ██║██╔══██╗██║     ██╔════╝██╔════╝██║  ██║██╔═══██╗██╔═══██╗╚══██╔══╝██╔════╝██╔══██╗    ╚██╗██╔╝
+    ██║   ██████╔╝██║   ██║██║   ██║██████╔╝██║     █████╗  ███████╗███████║██║   ██║██║   ██║   ██║   █████╗  ██████╔╝     ╚███╔╝ 
+    ██║   ██╔══██╗██║   ██║██║   ██║██╔══██╗██║     ██╔══╝  ╚════██║██╔══██║██║   ██║██║   ██║   ██║   ██╔══╝  ██╔══██╗     ██╔██╗ 
+    ██║   ██║  ██║╚██████╔╝╚██████╔╝██████╔╝███████╗███████╗███████║██║  ██║╚██████╔╝╚██████╔╝   ██║   ███████╗██║  ██║    ██╔╝ ██╗
+    ╚═╝   ╚═╝  ╚═╝ ╚═════╝  ╚═════╝ ╚═════╝ ╚══════╝╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝  ╚═════╝    ╚═╝   ╚══════╝╚═╝  ╚═╝    ╚═╝  ╚═╝
+</pre>
+
+    <div class="prompt-line">
+      <span class="prompt">root@tx:~#</span> <span class="typed">./whoami</span><span class="cursor"></span>
+    </div>
+
+    <p class="tagline">
+      <span class="hl">// pseudonymous AI systems specialist.</span> ships production ML/DL pipelines, multi-agent architectures, and custom inference stacks for operators who don't ask twice. <span class="cherry">no identity. no face. no team page.</span> the work is the signature.
+    </p>
+
+    <div class="ctas">
+      <a href="#cases" class="btn btn-primary">cat ./case_files <span class="arrow">→</span></a>
+      <a href="#contact" class="btn">ssh ./contact <span class="arrow">↗</span></a>
+    </div>
+
+    <div class="sysinfo">
+      <div class="cell"><div class="k">// case_files</div><div class="v"><span class="red">05</span> ACTIVE</div></div>
+      <div class="cell"><div class="k">// domain</div><div class="v">ml · dl · agents</div></div>
+      <div class="cell"><div class="k">// stage</div><div class="v"><span class="phos">PROD</span></div></div>
+      <div class="cell"><div class="k">// response</div><div class="v">&lt; 24h</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="doctrine">
+  <div class="container">
+    <div class="section-head">
+      <div class="sh-row"><span class="num">// 01</span><span class="bar"></span><span class="tag">man tx-doctrine</span></div>
+      <h2 class="section-title"><span class="pre">$</span> cat /etc/doctrine.conf</h2>
+      <p class="section-desc">three flags. compiled into every engagement. non-negotiable.</p>
+    </div>
+
+    <div class="manpage">
+      <div class="mp-head"><span><span class="t">DOCTRINE(7)</span> · system operator manual</span><span>v6.8 · 2026-04</span></div>
+      <div class="mp-body">
+        <div class="doctrine">
+          <div class="k">-- hard_first</div>
+          <h3>the problems nobody wants.</h3>
+          <p>messy data. custom constraints. stalled builds. broken inference pipelines. vendor abandonware. if it were tractable, the brief wouldn't be here.</p>
+        </div>
+        <div class="doctrine">
+          <div class="k">-- ship_over_pitch</div>
+          <h3>working systems only.</h3>
+          <p>every case file is deployed, documented, stress-tested. no slideware. no POC-that-never-ships. repos, schemas, runbooks — all transferable on day one.</p>
+        </div>
+        <div class="doctrine">
+          <div class="k">-- anonymous_by_design</div>
+          <h3>pseudonymous operation.</h3>
+          <p>no name. no photo. no public identity. nda-first by default. the work stands alone. the name travels with it. your attribution is optional.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack-block">
+      <div class="mp-head"><span><span class="t">STACK(1)</span> · capability matrix</span><span>updated: 2026-04-19</span></div>
+      <div class="stack-body">
+        <div class="stack-grid">
+          <div class="stack-line"><span class="k">ensembles</span><span class="v">xgboost + lstm stacking</span></div>
+          <div class="stack-line"><span class="k">timeseries</span><span class="v">lstm · gru · transformer</span></div>
+          <div class="stack-line"><span class="k">tabular</span><span class="v">xgboost · lightgbm · catboost</span></div>
+          <div class="stack-line"><span class="k">agents</span><span class="v">multi-agent orchestration</span></div>
+          <div class="stack-line"><span class="k">rag</span><span class="v">hybrid retrieval · rerankers</span></div>
+          <div class="stack-line"><span class="k">llm</span><span class="v">claude · gpt · local inference</span></div>
+          <div class="stack-line"><span class="k">backend</span><span class="v">fastapi · node · supabase · pg</span></div>
+          <div class="stack-line"><span class="k">frontend</span><span class="v">react · vite · streamlit</span></div>
+          <div class="stack-line"><span class="k">infra</span><span class="v">docker · railway · vercel</span></div>
+          <div class="stack-line"><span class="k">mlops</span><span class="v">gh actions · ci/cd · monitoring</span></div>
+          <div class="stack-line"><span class="k">data</span><span class="v">pg · rls · vector · realtime</span></div>
+          <div class="stack-line"><span class="k">protocol</span><span class="v">nda-first · fixed scope</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases">
+  <div class="container">
+    <div class="section-head">
+      <div class="sh-row"><span class="num">// 02</span><span class="bar"></span><span class="tag">ls -la /case_files/</span></div>
+      <h2 class="section-title"><span class="pre">$</span> grep -r "shipped" /case_files/</h2>
+      <p class="section-desc">five operations. clients <code>[REDACTED]</code>. architectures public. outcomes measurable.</p>
+    </div>
+
+    <div class="cases">
+
+      <div class="case">
+        <div class="case-head">
+          <div class="l"><span class="cid">case_001.log</span><span>·</span><span>sig: <span class="red">0x8B0A4F21</span></span><span>·</span><span>class: GEOTECH_ML</span></div>
+          <div class="r"><span class="status-ok">OPERATIONAL</span></div>
+        </div>
+        <div class="case-body">
+          <div>
+            <div class="case-cmd"><span class="p">root@tx:~#</span> cat ./case_files/<span class="f">001_landslide_ensemble</span>.md</div>
+            <div class="case-title">hybrid xgboost + lstm ensemble for geotechnical hazard prediction</div>
+            <p class="case-abs">stacked predictive system on physical sensor streams (multi-depth soil moisture, pore water pressure). tabular features piped through gradient boosting; temporal sequences modeled by lstm; outputs fused at inference. synthetic data augmentation pipeline, streamlit operator dashboard, containerized deployment with automated ci/cd. modular for lidar integration in phase two.</p>
+            <div class="case-meta">
+              <span class="mk">problem</span><span class="mv">real-time risk scoring on noisy, sparse, multi-modal sensor data</span>
+              <span class="mk">approach</span><span class="mv">ensemble stacking · synthetic augmentation · modular pipeline</span>
+              <span class="mk">stack</span><span class="mv"><div class="case-stack"><span class="chip">xgboost</span><span class="chip">pytorch/lstm</span><span class="chip">streamlit</span><span class="chip">docker</span><span class="chip">railway</span><span class="chip">gh actions</span></div></span>
+            </div>
+          </div>
+          <div class="case-side">
+            <div class="metric"><div class="m-label">// interface</div><div class="m-val"><span class="red">5-tab</span> ops dash</div></div>
+            <div class="metric"><div class="m-label">// pipeline</div><div class="m-val">ci/cd auto</div></div>
+            <div class="metric"><div class="m-label">// expansion</div><div class="m-val">lidar-ready</div></div>
+          </div>
+        </div>
+        <div class="case-foot">
+          <span>last_modified: 2026-04-02 · size: 248MB · access: restricted</span>
+          <span class="read">./read_more →</span>
+        </div>
+      </div>
+
+      <div class="case">
+        <div class="case-head">
+          <div class="l"><span class="cid">case_002.log</span><span>·</span><span>sig: <span class="red">0x4E19D7C3</span></span><span>·</span><span>class: MULTI_AGENT_SAAS</span></div>
+          <div class="r"><span class="status-ok">OPERATIONAL</span></div>
+        </div>
+        <div class="case-body">
+          <div>
+            <div class="case-cmd"><span class="p">root@tx:~#</span> cat ./case_files/<span class="f">002_multi_agent_bizai</span>.md</div>
+            <div class="case-title">multi-agent business intelligence saas with domain-trained agents</div>
+            <p class="case-abs">production saas: three specialized llm agents (support · inventory · forecast) with isolated memory, file-ingest training via data hub, persistent conversation state, row-level-secured multi-tenant backend. freemium pricing tier, web + messenger channel integration, role-gated auth, and per-workspace agent config.</p>
+            <div class="case-meta">
+              <span class="mk">problem</span><span class="mv">small ops teams need domain-aware automation without ml team overhead</span>
+              <span class="mk">approach</span><span class="mv">agent orchestration · rag with tenant isolation · freemium gating</span>
+              <span class="mk">stack</span><span class="mv"><div class="case-stack"><span class="chip">react</span><span class="chip">supabase</span><span class="chip">postgres+rls</span><span class="chip">llm agents</span><span class="chip">vector rag</span></div></span>
+            </div>
+          </div>
+          <div class="case-side">
+            <div class="metric"><div class="m-label">// agents</div><div class="m-val"><span class="red">3</span> domain</div></div>
+            <div class="metric"><div class="m-label">// tenancy</div><div class="m-val">multi · rls</div></div>
+            <div class="metric"><div class="m-label">// channels</div><div class="m-val">web + msg</div></div>
+          </div>
+        </div>
+        <div class="case-foot">
+          <span>last_modified: 2026-04-05 · size: 412MB · access: restricted</span>
+          <span class="read">./read_more →</span>
+        </div>
+      </div>
+
+      <div class="case">
+        <div class="case-head">
+          <div class="l"><span class="cid">case_003.log</span><span>·</span><span>sig: <span class="red">0xB2F3099A</span></span><span>·</span><span>class: CONV_COMMERCE</span></div>
+          <div class="r"><span class="status-ok">OPERATIONAL</span></div>
+        </div>
+        <div class="case-body">
+          <div>
+            <div class="case-cmd"><span class="p">root@tx:~#</span> cat ./case_files/<span class="f">003_qr_ai_sales_agent</span>.md</div>
+            <div class="case-title">qr-triggered ai sales agent for ordering + reservation flow</div>
+            <p class="case-abs">merchant uploads menu + branding → system generates customer-facing qr/link. customers converse with an llm agent that handles ordering, upsell logic, and reservations in natural language. realtime order alerts to merchant dashboard, pdf menu parsing, embeddable widget, and automated notifications via email + sms.</p>
+            <div class="case-meta">
+              <span class="mk">problem</span><span class="mv">hospitality ops lose conversions on static menus + manual order capture</span>
+              <span class="mk">approach</span><span class="mv">conversational ordering · realtime alerting · zero-install embed</span>
+              <span class="mk">stack</span><span class="mv"><div class="case-stack"><span class="chip">fastapi</span><span class="chip">claude haiku</span><span class="chip">supabase realtime</span><span class="chip">pdf parse</span><span class="chip">resend/twilio</span></div></span>
+            </div>
+          </div>
+          <div class="case-side">
+            <div class="metric"><div class="m-label">// schema</div><div class="m-val"><span class="red">6</span> tables + rls</div></div>
+            <div class="metric"><div class="m-label">// alerts</div><div class="m-val">realtime</div></div>
+            <div class="metric"><div class="m-label">// deploy</div><div class="m-val">embeddable</div></div>
+          </div>
+        </div>
+        <div class="case-foot">
+          <span>last_modified: 2026-03-28 · size: 186MB · access: restricted</span>
+          <span class="read">./read_more →</span>
+        </div>
+      </div>
+
+      <div class="case">
+        <div class="case-head">
+          <div class="l"><span class="cid">case_004.log</span><span>·</span><span>sig: <span class="red">0x7A11E6B8</span></span><span>·</span><span>class: CONVERSION_FUNNEL</span></div>
+          <div class="r"><span class="status-ok">OPERATIONAL</span></div>
+        </div>
+        <div class="case-body">
+          <div>
+            <div class="case-cmd"><span class="p">root@tx:~#</span> cat ./case_files/<span class="f">004_ai_lead_funnel</span>.md</div>
+            <div class="case-title">single-page ai-augmented funnel with embedded qualification agent</div>
+            <p class="case-abs">conversion-first landing page targeting smb operators. ai-assisted messaging, frictionless lead capture via form routing, automated inbox delivery, and optional live demo page with embedded chat agent for real-time qualification. one job: turn cold traffic into briefed, pre-qualified leads.</p>
+            <div class="case-meta">
+              <span class="mk">problem</span><span class="mv">smb landing pages convert poorly without backend ops or qualification logic</span>
+              <span class="mk">approach</span><span class="mv">static page · zero-backend form routing · optional ai qualifier</span>
+              <span class="mk">stack</span><span class="mv"><div class="case-stack"><span class="chip">html/css</span><span class="chip">web3forms</span><span class="chip">chat widget</span><span class="chip">gmail routing</span></div></span>
+            </div>
+          </div>
+          <div class="case-side">
+            <div class="metric"><div class="m-label">// footprint</div><div class="m-val"><span class="red">1-page</span> full funnel</div></div>
+            <div class="metric"><div class="m-label">// ttfb</div><div class="m-val">&lt; 200ms</div></div>
+            <div class="metric"><div class="m-label">// backend</div><div class="m-val">zero</div></div>
+          </div>
+        </div>
+        <div class="case-foot">
+          <span>last_modified: 2026-04-01 · size: 12MB · access: restricted</span>
+          <span class="read">./read_more →</span>
+        </div>
+      </div>
+
+      <div class="case">
+        <div class="case-head">
+          <div class="l"><span class="cid">case_005.log</span><span>·</span><span>sig: <span class="red">0xC9D45012</span></span><span>·</span><span>class: AUTH_SAAS</span></div>
+          <div class="r"><span class="status-ok">OPERATIONAL</span></div>
+        </div>
+        <div class="case-body">
+          <div>
+            <div class="case-cmd"><span class="p">root@tx:~#</span> cat ./case_files/<span class="f">005_assessment_platform</span>.md</div>
+            <div class="case-title">assessment platform with hardened auth + row-level-secured tenancy</div>
+            <p class="case-abs">production-grade quiz/assessment saas for a professional community operator. schema-driven question engine, role-based access control via supabase rls, authenticated user flows, vercel deployment pipeline. sealed delivery: schema + policies + deploy runbook. zero-touch handoff to client ops.</p>
+            <div class="case-meta">
+              <span class="mk">problem</span><span class="mv">operator needed production assessment infra without engineering team</span>
+              <span class="mk">approach</span><span class="mv">schema-first · rls hardening · sealed handoff zip</span>
+              <span class="mk">stack</span><span class="mv"><div class="case-stack"><span class="chip">react+vite</span><span class="chip">supabase auth</span><span class="chip">rls policies</span><span class="chip">vercel</span></div></span>
+            </div>
+          </div>
+          <div class="case-side">
+            <div class="metric"><div class="m-label">// handoff</div><div class="m-val"><span class="red">zero-touch</span></div></div>
+            <div class="metric"><div class="m-label">// auth</div><div class="m-val">rls hardened</div></div>
+            <div class="metric"><div class="m-label">// stage</div><div class="m-val"><span class="phos">prod day 1</span></div></div>
+          </div>
+        </div>
+        <div class="case-foot">
+          <span>last_modified: 2026-03-21 · size: 94MB · access: restricted</span>
+          <span class="read">./read_more →</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="protocol">
+  <div class="container">
+    <div class="section-head">
+      <div class="sh-row"><span class="num">// 03</span><span class="bar"></span><span class="tag">man tx-protocol</span></div>
+      <h2 class="section-title"><span class="pre">$</span> ./engagement_protocol --verbose</h2>
+      <p class="section-desc">four phases. deterministic. no retainers. no scope drift. no weekly-call theater.</p>
+    </div>
+
+    <div class="flow"><pre><span class="c"># engagement flow — tx-protocol v4</span>
+
+<span class="num">[01]</span> brief.intake        <span class="arrow">─→</span>  <span class="cmd">POST /contact</span> <span class="c">// 24h response window</span>
+<span class="num">[02]</span> arch.proposal       <span class="arrow">─→</span>  <span class="cmd">approach + stack + milestones + fee</span>
+<span class="num">[03]</span> build.ship          <span class="arrow">─→</span>  <span class="cmd">git commits → your repo, weekly</span>
+<span class="num">[04]</span> sealed.handoff      <span class="arrow">─→</span>  <span class="cmd">schema.sql · configs · runbook.md</span>
+
+<span class="c"># exit code 0 — your team owns it. no retainer hooks.</span></pre></div>
+
+    <div class="phases">
+      <div class="phase"><div class="n">PHASE 01</div><h4>brief intake</h4><p>encrypted form submission. i read it. reply in 24h with scope questions + go/no-go signal.</p></div>
+      <div class="phase"><div class="n">PHASE 02</div><h4>architecture</h4><p>written proposal: approach, stack, milestones, timeline, fixed fee. sign or walk.</p></div>
+      <div class="phase"><div class="n">PHASE 03</div><h4>build &amp; ship</h4><p>production build. weekly commits to your repo. code review on request. no surprises.</p></div>
+      <div class="phase"><div class="n">PHASE 04</div><h4>sealed handoff</h4><p>schema, configs, deploy guide, runbook. sealed zip. your team takes over clean.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="container">
+    <div class="section-head">
+      <div class="sh-row"><span class="num">// 04</span><span class="bar"></span><span class="tag">open secure channel</span></div>
+      <h2 class="section-title"><span class="pre">$</span> ssh operative@tx</h2>
+      <p class="section-desc">written briefs only. no intro calls. the more specific the signal, the faster the reply.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="c-left">
+        <h2>submit <span class="red">//</span> a brief</h2>
+        <p>no phone calls. no discovery meetings. no "let's hop on a quick zoom." transmit the problem in writing — constraints, stack, what broke, what's been tried.</p>
+        <div class="c-notes">
+          <div><span class="k">›</span> response window: &lt; 24h</div>
+          <div><span class="k">›</span> nda-first by default</div>
+          <div><span class="k">›</span> pseudonymous engagement available</div>
+          <div><span class="k">›</span> fixed scope, fixed fee — no retainer</div>
+          <div><span class="k">›</span> zero-touch sealed handoff</div>
+        </div>
+        <div class="channels">
+          <div><span class="k">// channel:</span> <code>/contact</code> (encrypted form)</div>
+          <div><span class="k">// signature:</span> <code>tx-0x4A</code></div>
+          <div><span class="k">// pgp:</span> <code>on request</code></div>
+        </div>
+      </div>
+
+      <div class="terminal">
+        <div class="term-head">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="term-dots"><span></span><span></span><span></span></div>
+            <span><span class="host">operative@tx</span>:~/inbox$ ./new_brief</span>
+          </div>
+          <span><span class="phos">●</span> encrypted</span>
+        </div>
+        <form class="term-body" onsubmit="event.preventDefault(); const b=this.querySelector('.form-submit'); b.innerText='transmission received · exit 0'; b.style.background='var(--phos)';b.style.color='#000';b.style.borderColor='var(--phos)';">
+          <div class="form-line"><label>handle</label><input type="text" placeholder="name or pseudonym" required/></div>
+          <div class="form-line"><label>secure email</label><input type="email" placeholder="you@domain.tld" required/></div>
+          <div class="form-row">
+            <div class="form-line"><label>class</label>
+              <select>
+                <option>ml/dl pipeline</option>
+                <option>multi-agent system</option>
+                <option>rag / inference stack</option>
+                <option>full-stack ai saas</option>
+                <option>stalled build · rescue</option>
+                <option>other · describe below</option>
+              </select>
+            </div>
+            <div class="form-line"><label>budget</label>
+              <select>
+                <option>&lt; $5k</option>
+                <option>$5k–$15k</option>
+                <option>$15k–$50k</option>
+                <option>$50k+</option>
+                <option>tbd</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-line"><label>mission brief</label><textarea placeholder="describe the problem. stack, constraints, timeline, what's been tried, why it broke. be specific. vague briefs get vague replies." required></textarea></div>
+          <button class="form-submit" type="submit">transmit_brief</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <pre class="foot-ascii"> ░░░░░ TROUBLESHOOTER_X ░░░░░  no name · no face · no team page · only the work ░░░░░</pre>
+    <div class="foot-row">
+      <div>
+        <span>&copy; 2026 <span class="red">troubleshooter_x</span>.</span>
+        <span>all case files redacted.</span>
+        <span>no public identity.</span>
+      </div>
+      <div>
+        <a href="#doctrine">/doctrine</a>
+        <a href="#cases">/cases</a>
+        <a href="#protocol">/protocol</a>
+        <a href="#contact">/contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<script>
+  function tick(){
+    const d = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    document.getElementById('clock').textContent =
+      pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + ' UTC';
+  }
+  setInterval(tick, 1000); tick();
+</script>
+</body>
+</html>
